@@ -13,7 +13,9 @@ from lastlab.core.viewer import Viewer
 from lastlab.features.importer import Importer
 from lastlab.features.last_design import LastDesign
 from lastlab.features.library import Library
+from lastlab.features.panels import Panels
 from lastlab.features.projects import Projects
+from lastlab.features.sole_design import SoleDesign
 from lastlab.features.transform import Transform
 from lastlab.features.upper_design import UpperDesign
 
@@ -33,6 +35,7 @@ class MainWindow(W.QMainWindow):
         ctx.store.ensure()
         ctx.projects, ctx.library = Projects(ctx), Library(ctx)
         ctx.transform, ctx.last_design, ctx.upper = Transform(ctx), LastDesign(ctx), UpperDesign(ctx)
+        ctx.panels, ctx.sole = Panels(ctx), SoleDesign(ctx)
 
         left = W.QWidget()
         lv = W.QVBoxLayout(left)
@@ -44,7 +47,7 @@ class MainWindow(W.QMainWindow):
         cv = W.QVBoxLayout(center)
         cv.setContentsMargins(0, 0, 0, 0)
         bar = W.QHBoxLayout()
-        for name in ('iso', 'side', 'top', 'front'):
+        for name in ('iso', 'side', 'top', 'front', 'bottom'):
             b = W.QPushButton(name.title())
             b.clicked.connect(lambda _=False, n=name: ctx.viewer.view(n))
             bar.addWidget(b)
@@ -68,6 +71,7 @@ class MainWindow(W.QMainWindow):
         rv.addWidget(ctx.transform.dims)
         rv.addWidget(ui.Section('Last design', ctx.last_design.panel, True))
         rv.addWidget(ui.Section('Upper design', ctx.upper.panel, True))
+        rv.addWidget(ui.Section('Sole & outsole design', ctx.sole.panel, True))
         rv.addWidget(ui.Section('Transform', ctx.transform.panel, False))
         rv.addWidget(ui.Section('Display', display, False))
         rv.addStretch()
@@ -82,11 +86,16 @@ class MainWindow(W.QMainWindow):
         h.addWidget(center, 1)
         h.addWidget(right)
         self.setCentralWidget(central)
+        dock = W.QDockWidget('Pattern editor – upper panels & curves (side view)', self)
+        dock.setWidget(ctx.panels.panel)
+        dock.setMinimumHeight(250)
+        self.addDockWidget(C.Qt.BottomDockWidgetArea, dock)
 
         fm = self.menuBar().addMenu('&File')
         fm.addAction('Import last…', ctx.library.browse)
         fm.addAction('Export last as STL…', lambda: self.export('last'))
         fm.addAction('Export upper as STL…', lambda: self.export('upper'))
+        fm.addAction('Export sole as STL…', lambda: self.export('sole'))
         fm.addSeparator()
         fm.addAction('Quit', self.close)
 

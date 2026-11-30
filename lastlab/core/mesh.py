@@ -39,11 +39,11 @@ class Mesh:
         n = np.linalg.norm(vn, axis=1, keepdims=True)
         return vn / np.where(n == 0, 1, n)
 
-    def to_pv(self, colors=None):
+    def to_pv(self, colors=None, split=False):
         import pyvista as pv
         faces = np.hstack([np.full((len(self.f), 1), 3), self.f]).ravel()
         pd = pv.PolyData(self.v, faces).compute_normals(
-            cell_normals=False, point_normals=True, split_vertices=False,
+            cell_normals=False, point_normals=True, split_vertices=split, feature_angle=40.0,
             consistent_normals=False, auto_orient_normals=False)
         if colors is not None:
             pd.cell_data['rgb'] = colors
